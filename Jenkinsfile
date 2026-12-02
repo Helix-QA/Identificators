@@ -3,7 +3,7 @@ pipeline {
     agent { label "master" }
     
     parameters {
-        choice(name: 'product', choices: ['Fitness', 'Stomatology','Salon'], description: 'Выберите продукт')
+        choice(name: 'product', choices: ['fitness', 'stomatology','salon'], description: 'Выберите продукт')
     }
     
     environment {
@@ -21,12 +21,12 @@ pipeline {
         stage('Подготовка .cf') {
             steps {
                 script {
-                    if (params.product == 'Fitness') {
+                    if (params.product == 'fitness') {
                         env.repRelease = "${env.repositoryReleaseFitness}"  
                         env.repWork = "${env.repositoryRabFitness}"         
                         env.releaseServer = "VAFitness"                   // Релизное хранилище
                         env.workServer = "Serv_Fitness_Rab"               // Рабочее хранилище 
-                    } else if (params.product == 'Salon') {
+                    } else if (params.product == 'salon') {
                         env.repRelease = "${env.repositoryReleaseSalon}"
                         env.repWork = "${env.repositoryRabSalon}"
                         env.releaseServer = "VASPA"                       // Релизное хранилище
