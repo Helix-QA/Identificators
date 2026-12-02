@@ -3,7 +3,7 @@ pipeline {
     agent { label "master" }
     
     parameters {
-        choice(name: 'product', choices: ['fitness', 'stomatology','salon'], description: 'Выберите продукт')
+        choice(name: 'product', choices: ['fitness', 'stoma','salon'], description: 'Выберите продукт')
     }
     
     environment {
