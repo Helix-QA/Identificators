@@ -95,6 +95,24 @@ pipeline {
                 """
             }
         }
+        stage('Allure-отчет') {
+            steps {
+                script {
+                    // Каждый объект метаданных - тест Allure: failed, если идентификаторы в релизном и рабочем хранилищах не совпадают.
+                    // Код возврата: 0 - расхождений нет, 2 - есть расхождения, 1 - ошибка.
+                    def rc = bat(returnStatus: true, script: """
+                    chcp 65001
+                    @set PYTHONIOENCODING=utf-8
+                    python conf/allure_results.py "${env.dumpPathRelease}" "${env.dumpPathWork}" allure-results ${params.product} "${env.resultsPath}/ConfigurationComparison.xlsx"
+                    """)
+                    if (rc == 2) {
+                        unstable('Найдены расхождения идентификаторов')
+                    } else if (rc != 0) {
+                        error("Не удалось сформировать результаты сверки (код ${rc})")
+                    }
+                }
+            }
+        }
         // stage('Отправка файла в чат') {
         //     steps {
         //         script {
@@ -111,6 +129,12 @@ pipeline {
         //         }
         //     }
         // }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'Результаты сверки/*.xlsx', allowEmptyArchive: true
+            allure includeProperties: false, jdk: '', results: [[path: 'allure-results']]
+        }
     }
     // post{
     //     always{
